@@ -195,7 +195,7 @@ SET DEFAULT ROLE ALL TO
 -- ONLY DML (SELECT, INSERT, UPDATE, DELETE) — NO DROP, NO ALTER, NO GRANT OPTION.
 
 CREATE USER IF NOT EXISTS 'omnistore_app'@'%' IDENTIFIED BY 'change_me_app_password';
-REVOKE ALL PRIVILEGES ON omnistore_db.* FROM 'omnistore_app'@'%';
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'omnistore_app'@'%';
 
 -- [Grant 14] Dedicated Laravel app account: strict least-privilege DML only
 GRANT SELECT, INSERT, UPDATE, DELETE ON omnistore_db.* TO 'omnistore_app'@'%';

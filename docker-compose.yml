@@ -1,6 +1,6 @@
 # ==============================================================================
-# OmniStore OMS & Analytics Hub - Docker Compose (Stage 1: MySQL 8.0 Service)
-# Backend (Laravel PHP-FPM) and Nginx services will be added in the next phase.
+# OmniStore OMS & Analytics Hub - Docker Compose
+# Services: MySQL 8.0, Laravel 13 (PHP 8.4-FPM), Nginx (API :8000), phpMyAdmin (:8081)
 # ==============================================================================
 
 services:
@@ -39,6 +39,51 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    networks:
+      - omnistore_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: omnistore_backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_NAME: ${APP_NAME:-OmniStore OMS & Analytics Hub}
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:-base64:9orzjNy1gPPwfZpSYi3/d55Uj1s1+uAXJPLvGtQeisg=}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${MYSQL_DATABASE:-omnistore_db}
+      DB_USERNAME: ${MYSQL_USER:-omnistore_app}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-change_me_app_password}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      AES_SECRET_KEY: ${AES_SECRET_KEY:-replace_with_32_char_secret_key!}
+    volumes:
+      - ./backend:/var/www/html
+      - /var/www/html/vendor
+    networks:
+      - omnistore_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: omnistore_nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${API_PORT:-8000}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./backend/public:/var/www/html/public:ro
     networks:
       - omnistore_net
 
