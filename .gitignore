@@ -1,0 +1,55 @@
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/.env.backup
+backend/.env.production
+
+# Raw dataset & generated large CSV/SQL dumps
+raw_dataset/
+*.csv
+*.sql.gz
+*.dump
+backups/
+
+# Docker & MySQL runtime data/logs
+mysql/data/
+mysql/logs/
+*.log
+
+# Laravel / PHP backend
+backend/vendor/
+backend/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/logs/*
+!backend/storage/logs/.gitignore
+backend/bootstrap/cache/*
+!backend/bootstrap/cache/.gitignore
+backend/.phpunit.result.cache
+
+# Frontend / Node
+frontend/node_modules/
+frontend/dist/
+frontend/.next/
+
+# Python (scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# JMeter runtime results
+jmeter/*.jtl
+jmeter/report/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
