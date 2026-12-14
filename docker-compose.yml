@@ -20,6 +20,7 @@ services:
       - ./mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed_sample.sql:/docker-entrypoint-initdb.d/02-seed_sample.sql:ro
+      - ./database/security.sql:/docker-entrypoint-initdb.d/03-security.sql:ro
     # Explicit CLI flags ensure PRD settings apply reliably even on Windows/NTFS
     # where mounted config files may appear world-writable (0777) to mysqld.
     command:
@@ -38,6 +39,22 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+    networks:
+      - omnistore_net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: omnistore_phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 128M
+    ports:
+      - "${PHPMYADMIN_PORT:-8081}:80"
     networks:
       - omnistore_net
 
