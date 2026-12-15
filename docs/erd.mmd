@@ -1,0 +1,82 @@
+erDiagram
+    customers ||--o{ orders : "places (1 : 0..N)"
+    orders ||--|{ order_items : "contains (1 : 1..N)"
+    products ||--o{ order_items : "referenced by (1 : 0..N)"
+
+    customers {
+        VARCHAR_15 customer_id PK
+        VARCHAR_100 customer_name
+        TINYINT_UNSIGNED customer_age
+        VARCHAR_15 gender
+        ENUM customer_segment "Consumer|Premium|VIP|Business"
+        VARCHAR_60 customer_city
+        VARCHAR_60 customer_state
+        VARCHAR_60 customer_country
+        VARCHAR_20 region
+        VARCHAR_15 customer_postal_code
+        DECIMAL_10_2 customer_acquisition_cost
+        VARBINARY_255 phone_encrypted "NULL, AES-256-CBC"
+        TIMESTAMP created_at
+    }
+
+    products {
+        VARCHAR_15 product_id PK
+        VARCHAR_150 product_name
+        VARCHAR_50 product_category
+        VARCHAR_50 product_subcategory
+        VARCHAR_60 brand
+        VARCHAR_80 supplier
+        DECIMAL_12_2 unit_price
+        DECIMAL_12_2 product_cost
+        INT_UNSIGNED stock "CHK >= 0"
+        DECIMAL_3_1 product_rating "NULL"
+        TIMESTAMP created_at
+    }
+
+    orders {
+        VARCHAR_20 order_id PK
+        VARCHAR_15 customer_id FK
+        DATE order_date
+        TIME order_time
+        ENUM order_status "Completed|Pending|Cancelled|Returned"
+        ENUM sales_channel "Mobile App|Website|Social Media|Marketplace"
+        VARCHAR_30 payment_method
+        VARCHAR_20 payment_status
+        CHAR_3 currency
+        VARCHAR_30 shipping_method
+        VARCHAR_15 warehouse
+        DECIMAL_14_2 total_amount
+        TIMESTAMP created_at
+    }
+
+    order_items {
+        BIGINT_UNSIGNED order_item_id PK "AUTO_INCREMENT"
+        VARCHAR_20 order_id FK
+        VARCHAR_15 product_id FK
+        INT_UNSIGNED quantity "CHK > 0"
+        DECIMAL_12_2 unit_price
+        DECIMAL_12_2 discount_amount
+        DECIMAL_12_2 tax_amount
+        DECIMAL_12_2 shipping_cost
+        DECIMAL_14_2 net_sales
+        DECIMAL_14_2 profit
+    }
+
+    users {
+        INT_UNSIGNED user_id PK "AUTO_INCREMENT"
+        VARCHAR_50 username UK "UNIQUE"
+        VARCHAR_255 password_hash "bcrypt"
+        ENUM role "admin|operator|manager"
+        TIMESTAMP created_at
+    }
+
+    audit_logs {
+        BIGINT_UNSIGNED log_id PK "AUTO_INCREMENT"
+        VARCHAR_50 table_name
+        ENUM action_type "INSERT|UPDATE|DELETE"
+        VARCHAR_50 record_id
+        VARCHAR_100 changed_by
+        JSON old_data "NULL"
+        JSON new_data "NULL"
+        TIMESTAMP changed_at
+    }

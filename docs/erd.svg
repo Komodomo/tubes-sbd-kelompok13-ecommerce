@@ -1,0 +1,292 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1840 772" width="1840" height="772" style="font-family: 'Segoe UI', Arial, sans-serif;">
+<defs>
+  <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+</defs>
+<rect width="1840" height="772" fill="#F8FAFC"/>
+<g filter="url(#cardShadow)">
+  <rect x="40" y="32" width="500" height="362" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 50 32 H 530 Q 540 32 540 42 V 74 H 40 V 42 Q 40 32 50 32 Z" fill="#1E40AF"/>
+  <text x="56" y="59" font-size="17" font-weight="700" fill="#FFFFFF">customers</text>
+  <text x="524" y="58" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">MASTER</text>
+</g>
+<rect x="52" y="78" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="66" y="89.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="90" y="90" font-size="12.5" font-weight="700" fill="#0F172A">customer_id</text>
+<text x="526" y="90" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<rect x="41" y="98" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="98" x2="539" y2="98" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="114" font-size="12.5" font-weight="500" fill="#1E293B">customer_name</text>
+<text x="526" y="114" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(100)</text>
+<line x1="41" y1="122" x2="539" y2="122" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="138" font-size="12.5" font-weight="500" fill="#1E293B">customer_age</text>
+<text x="526" y="138" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TINYINT UNSIGNED</text>
+<rect x="41" y="146" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="146" x2="539" y2="146" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="162" font-size="12.5" font-weight="500" fill="#1E293B">gender</text>
+<text x="526" y="162" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<line x1="41" y1="170" x2="539" y2="170" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="186" font-size="12.5" font-weight="500" fill="#1E293B">customer_segment</text>
+<text x="526" y="186" font-size="11" font-weight="400" fill="#475569" text-anchor="end">ENUM(Consumer,Premium,VIP,Business)</text>
+<rect x="41" y="194" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="194" x2="539" y2="194" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="210" font-size="12.5" font-weight="500" fill="#1E293B">customer_city</text>
+<text x="526" y="210" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(60)</text>
+<line x1="41" y1="218" x2="539" y2="218" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="234" font-size="12.5" font-weight="500" fill="#1E293B">customer_state</text>
+<text x="526" y="234" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(60)</text>
+<rect x="41" y="242" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="242" x2="539" y2="242" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="258" font-size="12.5" font-weight="500" fill="#1E293B">customer_country</text>
+<text x="526" y="258" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(60)</text>
+<line x1="41" y1="266" x2="539" y2="266" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="282" font-size="12.5" font-weight="500" fill="#1E293B">region</text>
+<text x="526" y="282" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(20)</text>
+<rect x="41" y="290" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="290" x2="539" y2="290" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="306" font-size="12.5" font-weight="500" fill="#1E293B">customer_postal_code</text>
+<text x="526" y="306" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<line x1="41" y1="314" x2="539" y2="314" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="330" font-size="12.5" font-weight="500" fill="#1E293B">customer_acquisition_cost</text>
+<text x="526" y="330" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(10,2)</text>
+<rect x="41" y="338" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="338" x2="539" y2="338" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="354" font-size="12.5" font-weight="500" fill="#1E293B">phone_encrypted</text>
+<text x="526" y="354" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARBINARY(255) NULL (AES-256)</text>
+<line x1="41" y1="362" x2="539" y2="362" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="378" font-size="12.5" font-weight="500" fill="#1E293B">created_at</text>
+<text x="526" y="378" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIMESTAMP</text>
+<g filter="url(#cardShadow)">
+  <rect x="670" y="32" width="500" height="362" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 680 32 H 1160 Q 1170 32 1170 42 V 74 H 670 V 42 Q 670 32 680 32 Z" fill="#0F766E"/>
+  <text x="686" y="59" font-size="17" font-weight="700" fill="#FFFFFF">orders</text>
+  <text x="1154" y="58" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">TRANSACTION HEADER</text>
+</g>
+<rect x="682" y="78" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="696" y="89.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="720" y="90" font-size="12.5" font-weight="700" fill="#0F172A">order_id</text>
+<text x="1156" y="90" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(20)</text>
+<rect x="671" y="98" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="98" x2="1169" y2="98" stroke="#F1F5F9" stroke-width="1"/>
+<rect x="682" y="102" width="28" height="16" rx="4" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1"/>
+<text x="696" y="113.5" font-size="10" font-weight="700" fill="#0369A1" text-anchor="middle">FK</text>
+<text x="720" y="114" font-size="12.5" font-weight="600" fill="#0F172A">customer_id</text>
+<text x="1156" y="114" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<line x1="671" y1="122" x2="1169" y2="122" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="138" font-size="12.5" font-weight="500" fill="#1E293B">order_date</text>
+<text x="1156" y="138" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DATE</text>
+<rect x="671" y="146" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="146" x2="1169" y2="146" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="162" font-size="12.5" font-weight="500" fill="#1E293B">order_time</text>
+<text x="1156" y="162" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIME</text>
+<line x1="671" y1="170" x2="1169" y2="170" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="186" font-size="12.5" font-weight="500" fill="#1E293B">order_status</text>
+<text x="1156" y="186" font-size="11" font-weight="400" fill="#475569" text-anchor="end">ENUM(Completed,Pending,Cancelled,Returned)</text>
+<rect x="671" y="194" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="194" x2="1169" y2="194" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="210" font-size="12.5" font-weight="500" fill="#1E293B">sales_channel</text>
+<text x="1156" y="210" font-size="10.5" font-weight="400" fill="#475569" text-anchor="end">ENUM(Mobile App,Website,Social Media,Marketplace)</text>
+<line x1="671" y1="218" x2="1169" y2="218" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="234" font-size="12.5" font-weight="500" fill="#1E293B">payment_method</text>
+<text x="1156" y="234" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(30)</text>
+<rect x="671" y="242" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="242" x2="1169" y2="242" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="258" font-size="12.5" font-weight="500" fill="#1E293B">payment_status</text>
+<text x="1156" y="258" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(20)</text>
+<line x1="671" y1="266" x2="1169" y2="266" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="282" font-size="12.5" font-weight="500" fill="#1E293B">currency</text>
+<text x="1156" y="282" font-size="11" font-weight="400" fill="#475569" text-anchor="end">CHAR(3)</text>
+<rect x="671" y="290" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="290" x2="1169" y2="290" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="306" font-size="12.5" font-weight="500" fill="#1E293B">shipping_method</text>
+<text x="1156" y="306" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(30)</text>
+<line x1="671" y1="314" x2="1169" y2="314" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="330" font-size="12.5" font-weight="500" fill="#1E293B">warehouse</text>
+<text x="1156" y="330" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<rect x="671" y="338" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="338" x2="1169" y2="338" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="354" font-size="12.5" font-weight="500" fill="#1E293B">total_amount</text>
+<text x="1156" y="354" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(14,2)</text>
+<line x1="671" y1="362" x2="1169" y2="362" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="378" font-size="12.5" font-weight="500" fill="#1E293B">created_at</text>
+<text x="1156" y="378" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIMESTAMP</text>
+<g filter="url(#cardShadow)">
+  <rect x="1300" y="32" width="500" height="290" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 1310 32 H 1790 Q 1800 32 1800 42 V 74 H 1300 V 42 Q 1300 32 1310 32 Z" fill="#047857"/>
+  <text x="1316" y="59" font-size="17" font-weight="700" fill="#FFFFFF">order_items</text>
+  <text x="1784" y="58" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">TRANSACTION DETAIL</text>
+</g>
+<rect x="1312" y="78" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="1326" y="89.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1350" y="90" font-size="12.5" font-weight="700" fill="#0F172A">order_item_id</text>
+<text x="1786" y="90" font-size="11" font-weight="400" fill="#475569" text-anchor="end">BIGINT UNSIGNED (AI)</text>
+<rect x="1301" y="98" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="98" x2="1799" y2="98" stroke="#F1F5F9" stroke-width="1"/>
+<rect x="1312" y="102" width="28" height="16" rx="4" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1"/>
+<text x="1326" y="113.5" font-size="10" font-weight="700" fill="#0369A1" text-anchor="middle">FK</text>
+<text x="1350" y="114" font-size="12.5" font-weight="600" fill="#0F172A">order_id</text>
+<text x="1786" y="114" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(20)</text>
+<line x1="1301" y1="122" x2="1799" y2="122" stroke="#F1F5F9" stroke-width="1"/>
+<rect x="1312" y="126" width="28" height="16" rx="4" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1"/>
+<text x="1326" y="137.5" font-size="10" font-weight="700" fill="#0369A1" text-anchor="middle">FK</text>
+<text x="1350" y="138" font-size="12.5" font-weight="600" fill="#0F172A">product_id</text>
+<text x="1786" y="138" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<rect x="1301" y="146" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="146" x2="1799" y2="146" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="162" font-size="12.5" font-weight="500" fill="#1E293B">quantity</text>
+<text x="1786" y="162" font-size="11" font-weight="400" fill="#475569" text-anchor="end">INT UNSIGNED (CHK &gt; 0)</text>
+<line x1="1301" y1="170" x2="1799" y2="170" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="186" font-size="12.5" font-weight="500" fill="#1E293B">unit_price</text>
+<text x="1786" y="186" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="1301" y="194" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="194" x2="1799" y2="194" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="210" font-size="12.5" font-weight="500" fill="#1E293B">discount_amount</text>
+<text x="1786" y="210" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<line x1="1301" y1="218" x2="1799" y2="218" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="234" font-size="12.5" font-weight="500" fill="#1E293B">tax_amount</text>
+<text x="1786" y="234" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="1301" y="242" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="242" x2="1799" y2="242" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="258" font-size="12.5" font-weight="500" fill="#1E293B">shipping_cost</text>
+<text x="1786" y="258" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<line x1="1301" y1="266" x2="1799" y2="266" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="282" font-size="12.5" font-weight="500" fill="#1E293B">net_sales</text>
+<text x="1786" y="282" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(14,2)</text>
+<rect x="1301" y="290" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="290" x2="1799" y2="290" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="306" font-size="12.5" font-weight="500" fill="#1E293B">profit</text>
+<text x="1786" y="306" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(14,2)</text>
+<g filter="url(#cardShadow)">
+  <rect x="40" y="426" width="500" height="170" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 50 426 H 530 Q 540 426 540 436 V 468 H 40 V 436 Q 40 426 50 426 Z" fill="#475569"/>
+  <text x="56" y="453" font-size="17" font-weight="700" fill="#FFFFFF">users</text>
+  <text x="524" y="452" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">APPLICATION AUTH</text>
+</g>
+<rect x="52" y="472" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="66" y="483.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="90" y="484" font-size="12.5" font-weight="700" fill="#0F172A">user_id</text>
+<text x="526" y="484" font-size="11" font-weight="400" fill="#475569" text-anchor="end">INT UNSIGNED (AI)</text>
+<rect x="41" y="492" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="492" x2="539" y2="492" stroke="#F1F5F9" stroke-width="1"/>
+<rect x="52" y="496" width="28" height="16" rx="4" fill="#F3E8FF" stroke="#C084FC" stroke-width="1"/>
+<text x="66" y="507.5" font-size="10" font-weight="700" fill="#7E22CE" text-anchor="middle">UK</text>
+<text x="90" y="508" font-size="12.5" font-weight="600" fill="#0F172A">username</text>
+<text x="526" y="508" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(50) UNIQUE</text>
+<line x1="41" y1="516" x2="539" y2="516" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="532" font-size="12.5" font-weight="500" fill="#1E293B">password_hash</text>
+<text x="526" y="532" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(255) (bcrypt)</text>
+<rect x="41" y="540" width="498" height="24" fill="#F8FAFC"/>
+<line x1="41" y1="540" x2="539" y2="540" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="556" font-size="12.5" font-weight="500" fill="#1E293B">role</text>
+<text x="526" y="556" font-size="11" font-weight="400" fill="#475569" text-anchor="end">ENUM(admin,operator,manager)</text>
+<line x1="41" y1="564" x2="539" y2="564" stroke="#F1F5F9" stroke-width="1"/>
+<text x="90" y="580" font-size="12.5" font-weight="500" fill="#1E293B">created_at</text>
+<text x="526" y="580" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIMESTAMP</text>
+<g filter="url(#cardShadow)">
+  <rect x="670" y="426" width="500" height="242" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 680 426 H 1160 Q 1170 426 1170 436 V 468 H 670 V 436 Q 670 426 680 426 Z" fill="#475569"/>
+  <text x="686" y="453" font-size="17" font-weight="700" fill="#FFFFFF">audit_logs</text>
+  <text x="1154" y="452" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">SECURITY AUDIT TRAIL</text>
+</g>
+<rect x="682" y="472" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="696" y="483.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="720" y="484" font-size="12.5" font-weight="700" fill="#0F172A">log_id</text>
+<text x="1156" y="484" font-size="11" font-weight="400" fill="#475569" text-anchor="end">BIGINT UNSIGNED (AI)</text>
+<rect x="671" y="492" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="492" x2="1169" y2="492" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="508" font-size="12.5" font-weight="500" fill="#1E293B">table_name</text>
+<text x="1156" y="508" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(50)</text>
+<line x1="671" y1="516" x2="1169" y2="516" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="532" font-size="12.5" font-weight="500" fill="#1E293B">action_type</text>
+<text x="1156" y="532" font-size="11" font-weight="400" fill="#475569" text-anchor="end">ENUM(INSERT,UPDATE,DELETE)</text>
+<rect x="671" y="540" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="540" x2="1169" y2="540" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="556" font-size="12.5" font-weight="500" fill="#1E293B">record_id</text>
+<text x="1156" y="556" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(50)</text>
+<line x1="671" y1="564" x2="1169" y2="564" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="580" font-size="12.5" font-weight="500" fill="#1E293B">changed_by</text>
+<text x="1156" y="580" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(100)</text>
+<rect x="671" y="588" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="588" x2="1169" y2="588" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="604" font-size="12.5" font-weight="500" fill="#1E293B">old_data</text>
+<text x="1156" y="604" font-size="11" font-weight="400" fill="#475569" text-anchor="end">JSON NULL</text>
+<line x1="671" y1="612" x2="1169" y2="612" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="628" font-size="12.5" font-weight="500" fill="#1E293B">new_data</text>
+<text x="1156" y="628" font-size="11" font-weight="400" fill="#475569" text-anchor="end">JSON NULL</text>
+<rect x="671" y="636" width="498" height="24" fill="#F8FAFC"/>
+<line x1="671" y1="636" x2="1169" y2="636" stroke="#F1F5F9" stroke-width="1"/>
+<text x="720" y="652" font-size="12.5" font-weight="500" fill="#1E293B">changed_at</text>
+<text x="1156" y="652" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIMESTAMP</text>
+<g filter="url(#cardShadow)">
+  <rect x="1300" y="426" width="500" height="314" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <path d="M 1310 426 H 1790 Q 1800 426 1800 436 V 468 H 1300 V 436 Q 1300 426 1310 426 Z" fill="#3730A3"/>
+  <text x="1316" y="453" font-size="17" font-weight="700" fill="#FFFFFF">products</text>
+  <text x="1784" y="452" font-size="11" font-weight="600" fill="#E2E8F0" text-anchor="end" letter-spacing="0.6">MASTER</text>
+</g>
+<rect x="1312" y="472" width="28" height="16" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+<text x="1326" y="483.5" font-size="10" font-weight="700" fill="#B45309" text-anchor="middle">PK</text>
+<text x="1350" y="484" font-size="12.5" font-weight="700" fill="#0F172A">product_id</text>
+<text x="1786" y="484" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(15)</text>
+<rect x="1301" y="492" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="492" x2="1799" y2="492" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="508" font-size="12.5" font-weight="500" fill="#1E293B">product_name</text>
+<text x="1786" y="508" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(150)</text>
+<line x1="1301" y1="516" x2="1799" y2="516" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="532" font-size="12.5" font-weight="500" fill="#1E293B">product_category</text>
+<text x="1786" y="532" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(50)</text>
+<rect x="1301" y="540" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="540" x2="1799" y2="540" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="556" font-size="12.5" font-weight="500" fill="#1E293B">product_subcategory</text>
+<text x="1786" y="556" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(50)</text>
+<line x1="1301" y1="564" x2="1799" y2="564" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="580" font-size="12.5" font-weight="500" fill="#1E293B">brand</text>
+<text x="1786" y="580" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(60)</text>
+<rect x="1301" y="588" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="588" x2="1799" y2="588" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="604" font-size="12.5" font-weight="500" fill="#1E293B">supplier</text>
+<text x="1786" y="604" font-size="11" font-weight="400" fill="#475569" text-anchor="end">VARCHAR(80)</text>
+<line x1="1301" y1="612" x2="1799" y2="612" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="628" font-size="12.5" font-weight="500" fill="#1E293B">unit_price</text>
+<text x="1786" y="628" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<rect x="1301" y="636" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="636" x2="1799" y2="636" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="652" font-size="12.5" font-weight="500" fill="#1E293B">product_cost</text>
+<text x="1786" y="652" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(12,2)</text>
+<line x1="1301" y1="660" x2="1799" y2="660" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="676" font-size="12.5" font-weight="500" fill="#1E293B">stock</text>
+<text x="1786" y="676" font-size="11" font-weight="400" fill="#475569" text-anchor="end">INT UNSIGNED (CHK &gt;= 0)</text>
+<rect x="1301" y="684" width="498" height="24" fill="#F8FAFC"/>
+<line x1="1301" y1="684" x2="1799" y2="684" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="700" font-size="12.5" font-weight="500" fill="#1E293B">product_rating</text>
+<text x="1786" y="700" font-size="11" font-weight="400" fill="#475569" text-anchor="end">DECIMAL(3,1) NULL</text>
+<line x1="1301" y1="708" x2="1799" y2="708" stroke="#F1F5F9" stroke-width="1"/>
+<text x="1350" y="724" font-size="12.5" font-weight="500" fill="#1E293B">created_at</text>
+<text x="1786" y="724" font-size="11" font-weight="400" fill="#475569" text-anchor="end">TIMESTAMP</text>
+<line x1="540" y1="112" x2="670" y2="112" stroke="#334155" stroke-width="2"/>
+<line x1="552" y1="103" x2="552" y2="121" stroke="#334155" stroke-width="2"/>
+<line x1="558" y1="103" x2="558" y2="121" stroke="#334155" stroke-width="2"/>
+<circle cx="646" cy="112" r="5" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<line x1="654" y1="112" x2="670" y2="103" stroke="#334155" stroke-width="2"/>
+<line x1="654" y1="112" x2="670" y2="121" stroke="#334155" stroke-width="2"/>
+<rect x="556" y="80" width="98" height="20" rx="4" fill="#F8FAFC"/>
+<text x="605" y="94" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">places (1 : 0..N)</text>
+<text x="605" y="132" font-size="10.5" font-weight="500" fill="#64748B" text-anchor="middle">ON DELETE RESTRICT</text>
+<line x1="1170" y1="112" x2="1300" y2="112" stroke="#334155" stroke-width="2"/>
+<line x1="1182" y1="103" x2="1182" y2="121" stroke="#334155" stroke-width="2"/>
+<line x1="1188" y1="103" x2="1188" y2="121" stroke="#334155" stroke-width="2"/>
+<line x1="1280" y1="103" x2="1280" y2="121" stroke="#334155" stroke-width="2"/>
+<line x1="1284" y1="112" x2="1300" y2="103" stroke="#334155" stroke-width="2"/>
+<line x1="1284" y1="112" x2="1300" y2="121" stroke="#334155" stroke-width="2"/>
+<rect x="1180" y="80" width="110" height="20" rx="4" fill="#F8FAFC"/>
+<text x="1235" y="94" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">contains (1 : 1..N)</text>
+<text x="1235" y="132" font-size="10.5" font-weight="500" fill="#64748B" text-anchor="middle">ON DELETE CASCADE</text>
+<line x1="1550" y1="426" x2="1550" y2="322" stroke="#334155" stroke-width="2"/>
+<line x1="1541" y1="414" x2="1559" y2="414" stroke="#334155" stroke-width="2"/>
+<line x1="1541" y1="408" x2="1559" y2="408" stroke="#334155" stroke-width="2"/>
+<circle cx="1550" cy="346" r="5" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<line x1="1550" y1="338" x2="1541" y2="322" stroke="#334155" stroke-width="2"/>
+<line x1="1550" y1="338" x2="1559" y2="322" stroke="#334155" stroke-width="2"/>
+<rect x="1425" y="364" width="250" height="24" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+<text x="1550" y="380" font-size="11.5" font-weight="600" fill="#0F172A" text-anchor="middle">referenced by (1 : 0..N) • RESTRICT</text>
+</svg>
