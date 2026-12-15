@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniStore OMS &amp; Analytics Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    body { font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
+    .nav-btn.active { background:#4f46e5; color:#fff; }
+    .tbl th { background:#f1f5f9; text-align:left; padding:.5rem .75rem; font-size:.75rem; text-transform:uppercase; color:#475569; white-space:nowrap; }
+    .tbl td { padding:.5rem .75rem; border-top:1px solid #e2e8f0; font-size:.875rem; white-space:nowrap; }
+    .inp { width:100%; border:1px solid #cbd5e1; border-radius:.5rem; padding:.5rem .75rem; font-size:.875rem; background:#fff; }
+    .inp:focus { outline:2px solid #6366f1; border-color:transparent; }
+    .btn { padding:.5rem 1rem; border-radius:.5rem; font-size:.875rem; font-weight:600; cursor:pointer; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .btn-p { background:#4f46e5; color:#fff; } .btn-p:hover:not(:disabled){ background:#4338ca; }
+    .btn-g { background:#e2e8f0; color:#1e293b; } .btn-g:hover:not(:disabled){ background:#cbd5e1; }
+    .btn-r { background:#dc2626; color:#fff; } .btn-r:hover:not(:disabled){ background:#b91c1c; }
+    pre.code { background:#0f172a; color:#e2e8f0; padding:.75rem; border-radius:.5rem; font-size:.75rem; overflow:auto; max-height:18rem; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+<!-- ============ LOGIN ============ -->
+<section id="view-login" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-600 to-slate-900">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+    <h1 class="text-2xl font-bold text-center text-indigo-700">OmniStore OMS</h1>
+    <p class="text-center text-sm text-slate-500 mb-6">Order Management &amp; Analytics Hub &mdash; Kelompok 13</p>
+    <form id="login-form" class="space-y-4">
+      <div><label class="text-sm font-medium">Username</label><input id="login-username" class="inp mt-1" required autocomplete="username"></div>
+      <div><label class="text-sm font-medium">Password</label><input id="login-password" type="password" class="inp mt-1" required autocomplete="current-password"></div>
+      <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-2"></div>
+      <button class="btn btn-p w-full" id="login-btn">Masuk</button>
+    </form>
+    <div class="mt-6">
+      <p class="text-xs text-slate-500 mb-2">Isi cepat akun demo:</p>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" class="btn btn-g quick" data-u="admin1" data-p="Admin@123">Admin</button>
+        <button type="button" class="btn btn-g quick" data-u="operator1" data-p="Operator@123">Operator</button>
+        <button type="button" class="btn btn-g quick" data-u="manager1" data-p="Manager@123">Manager</button>
+      </div>
+    </div>
+    <p class="text-xs text-slate-400 mt-6 text-center">API: <span id="login-api"></span></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="view-app" class="hidden">
+  <header class="bg-white shadow sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3 justify-between">
+      <div class="font-bold text-indigo-700 text-lg">OmniStore OMS</div>
+      <nav class="flex flex-wrap gap-1" id="nav">
+        <button class="nav-btn btn btn-g" data-page="products">Produk</button>
+        <button class="nav-btn btn btn-g" data-page="customers">Pelanggan</button>
+        <button class="nav-btn btn btn-g" data-page="orders">Pesanan</button>
+        <button class="nav-btn btn btn-g" data-page="checkout">Checkout</button>
+        <button class="nav-btn btn btn-g" data-page="reports">Laporan &amp; Keamanan</button>
+      </nav>
+      <div class="flex items-center gap-3 text-sm">
+        <span>Login sebagai <b id="who-name"></b> <span id="who-role" class="ml-1 px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold"></span></span>
+        <button id="logout-btn" class="btn btn-r">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 space-y-4">
+    <div id="toast" class="hidden rounded-lg p-3 text-sm"></div>
+
+    <!-- PRODUK -->
+    <section id="page-products" class="page hidden bg-white rounded-xl shadow p-4">
+      <div class="flex flex-wrap gap-2 items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Manajemen Produk</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="products-search" class="inp w-56" placeholder="Cari ID / nama / brand">
+          <input id="products-category" class="inp w-44" placeholder="Kategori (persis)">
+          <button id="products-go" class="btn btn-p">Cari</button>
+          <button id="products-add" class="btn btn-p admin-only">+ Tambah</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto"><table class="tbl w-full" id="products-table"></table></div>
+      <div class="pager mt-3 flex items-center justify-between text-sm" id="products-pager"></div>
+    </section>
+
+    <!-- PELANGGAN -->
+    <section id="page-customers" class="page hidden bg-white rounded-xl shadow p-4">
+      <div class="flex flex-wrap gap-2 items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Manajemen Pelanggan <span class="text-xs font-normal text-slate-500">(telepon dienkripsi AES-256-CBC)</span></h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="customers-search" class="inp w-56" placeholder="Cari ID / nama / kota">
+          <select id="customers-segment" class="inp w-40">
+            <option value="">Semua segmen</option><option>Consumer</option><option>Premium</option><option>VIP</option><option>Business</option>
+          </select>
+          <button id="customers-go" class="btn btn-p">Cari</button>
+          <button id="customers-add" class="btn btn-p admin-only">+ Tambah</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto"><table class="tbl w-full" id="customers-table"></table></div>
+      <div class="pager mt-3 flex items-center justify-between text-sm" id="customers-pager"></div>
+    </section>
+
+    <!-- PESANAN -->
+    <section id="page-orders" class="page hidden bg-white rounded-xl shadow p-4">
+      <div class="flex flex-wrap gap-2 items-center justify-between mb-3">
+        <h2 class="text-lg font-bold">Eksplorasi Pesanan</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="orders-search" class="inp w-52" placeholder="Awalan order_id (ORD-...)">
+          <select id="orders-status" class="inp w-40">
+            <option value="">Semua status</option><option>Completed</option><option>Pending</option><option>Cancelled</option><option>Returned</option>
+          </select>
+          <select id="orders-channel" class="inp w-44">
+            <option value="">Semua kanal</option><option>Mobile App</option><option>Website</option><option>Social Media</option><option>Marketplace</option>
+          </select>
+          <button id="orders-go" class="btn btn-p">Terapkan</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto"><table class="tbl w-full" id="orders-table"></table></div>
+      <div class="pager mt-3 flex items-center justify-between text-sm" id="orders-pager"></div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="page-checkout" class="page hidden bg-white rounded-xl shadow p-4">
+      <h2 class="text-lg font-bold mb-1">Transaksi Checkout Baru</h2>
+      <p id="checkout-note" class="hidden text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-3">Role Anda tidak memiliki izin checkout (hanya admin &amp; operator). Backend akan menolak dengan HTTP 403.</p>
+      <form id="checkout-form" class="space-y-4">
+        <div class="grid md:grid-cols-2 gap-3">
+          <div><label class="text-sm font-medium">Pelanggan</label>
+            <input id="co-customer" class="inp mt-1" list="co-customers" placeholder="Ketik ID/nama, mis. CUST-000001" required autocomplete="off">
+            <datalist id="co-customers"></datalist></div>
+          <div><label class="text-sm font-medium">Kanal Penjualan</label>
+            <select id="co-channel" class="inp mt-1"><option>Website</option><option>Mobile App</option><option>Social Media</option><option>Marketplace</option></select></div>
+          <div><label class="text-sm font-medium">Metode Pembayaran</label>
+            <select id="co-payment" class="inp mt-1"><option>Digital Wallet</option><option>Credit Card</option><option>Debit Card</option><option>Bank Transfer</option><option>Cash on Delivery</option></select></div>
+          <div><label class="text-sm font-medium">Gudang (Warehouse)</label>
+            <select id="co-warehouse" class="inp mt-1"></select></div>
+          <div><label class="text-sm font-medium">Metode Pengiriman</label>
+            <select id="co-shipping" class="inp mt-1"><option>Standard</option><option>Express</option><option>Same-Day</option><option>Economy</option></select></div>
+          <div><label class="text-sm font-medium">Mata Uang</label>
+            <input id="co-currency" class="inp mt-1" value="USD" maxlength="3"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2"><h3 class="font-semibold">Item Produk</h3><button type="button" id="co-add-item" class="btn btn-g">+ Tambah Item</button></div>
+          <div id="co-items" class="space-y-2"></div>
+        </div>
+        <div id="checkout-result" class="hidden"></div>
+        <button class="btn btn-p" id="co-submit">Proses Checkout</button>
+      </form>
+    </section>
+
+    <!-- LAPORAN -->
+    <section id="page-reports" class="page hidden space-y-4">
+      <div class="bg-white rounded-xl shadow p-4">
+        <div class="flex items-center justify-between mb-3"><h2 class="text-lg font-bold">Laporan Penjualan</h2><button id="reports-reload" class="btn btn-g">Muat ulang</button></div>
+        <div id="reports-msg" class="hidden text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3"></div>
+        <div id="reports-body" class="hidden space-y-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="report-cards"></div>
+          <div class="bg-slate-50 rounded-lg p-3"><canvas id="chart-monthly" height="110"></canvas></div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div><h3 class="font-semibold mb-2">Top 10 Produk Terlaris</h3><div class="overflow-x-auto"><table class="tbl w-full" id="top-table"></table></div></div>
+            <div><h3 class="font-semibold mb-2">Rincian per Sales Channel</h3><div class="overflow-x-auto"><table class="tbl w-full" id="channel-table"></table></div>
+              <div class="bg-slate-50 rounded-lg p-3 mt-3"><canvas id="chart-channel" height="140"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow p-4">
+        <div class="flex items-center justify-between mb-3"><h2 class="text-lg font-bold">Log Audit Keamanan</h2></div>
+        <div id="audit-msg" class="hidden text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3"></div>
+        <div id="audit-body" class="hidden">
+          <div class="overflow-x-auto"><table class="tbl w-full" id="audit-table"></table></div>
+          <div class="pager mt-3 flex items-center justify-between text-sm" id="audit-pager"></div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow p-4">
+        <h2 class="text-lg font-bold mb-1">Demo SQL Injection</h2>
+        <p class="text-sm text-slate-500 mb-3">Bandingkan endpoint rentan (string concatenation) dengan endpoint aman (prepared statement).</p>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <input id="sqli-q" class="inp flex-1 min-w-[16rem]" placeholder="Masukkan kata kunci / payload">
+          <button id="sqli-run" class="btn btn-p">Jalankan Keduanya</button>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-4 text-xs">
+          <span class="text-slate-500 self-center">Contoh:</span>
+          <button class="btn btn-g sqli-ex" data-q="Apple">Normal: Apple</button>
+          <button class="btn btn-g sqli-ex" data-q="' OR '1'='1">' OR '1'='1</button>
+          <button class="btn btn-g sqli-ex" data-q="%' OR 1=1 -- ">%' OR 1=1 -- </button>
+          <button class="btn btn-g sqli-ex" data-q="' UNION SELECT user_id, username, password_hash, 0 FROM users -- ">UNION users</button>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="border-2 border-red-300 rounded-xl p-3"><h3 class="font-semibold text-red-700 mb-2">Vulnerable <span class="text-xs">/api/demo/sqli-vulnerable</span></h3><div id="sqli-vuln" class="text-sm text-slate-500">Belum dijalankan.</div></div>
+          <div class="border-2 border-green-300 rounded-xl p-3"><h3 class="font-semibold text-green-700 mb-2">Secure <span class="text-xs">/api/demo/sqli-secure</span></h3><div id="sqli-sec" class="text-sm text-slate-500">Belum dijalankan.</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6">
+    <h3 id="modal-title" class="text-lg font-bold mb-4"></h3>
+    <form id="modal-form"><div id="modal-fields" class="grid md:grid-cols-2 gap-3"></div>
+      <div id="modal-error" class="hidden mt-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-2"></div>
+      <div class="mt-5 flex justify-end gap-2"><button type="button" id="modal-cancel" class="btn btn-g">Batal</button><button class="btn btn-p" id="modal-save">Simpan</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
