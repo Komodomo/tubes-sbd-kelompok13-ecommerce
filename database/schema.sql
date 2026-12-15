@@ -1,8 +1,3 @@
--- ==============================================================================
--- OmniStore OMS & Analytics Hub - Normalized Database Schema (MySQL 8.0 / InnoDB)
--- Tugas Besar Sistem Basis Data - Kelompok 13
--- ==============================================================================
-
 CREATE DATABASE IF NOT EXISTS omnistore_db
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
@@ -12,7 +7,6 @@ USE omnistore_db;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Drop in reverse dependency order for clean re-initialization
 DROP TABLE IF EXISTS personal_access_tokens;
 DROP TABLE IF EXISTS audit_logs;
 DROP TABLE IF EXISTS users;
@@ -23,9 +17,6 @@ DROP TABLE IF EXISTS customers;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
--- ------------------------------------------------------------------------------
--- 1. customers (Master Table — seeded with 25,000 rows in full dataset)
--- ------------------------------------------------------------------------------
 CREATE TABLE customers (
     customer_id VARCHAR(15) NOT NULL,
     customer_name VARCHAR(100) NOT NULL,
@@ -38,14 +29,11 @@ CREATE TABLE customers (
     region VARCHAR(20) NOT NULL,
     customer_postal_code VARCHAR(15) NOT NULL,
     customer_acquisition_cost DECIMAL(10,2) NOT NULL,
-    phone_encrypted VARBINARY(255) NULL COMMENT 'AES-256-CBC encrypted sensitive PII',
+    phone_encrypted VARBINARY(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (customer_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 2. products (Master Table — scaled to >= 3,000 rows in full dataset)
--- ------------------------------------------------------------------------------
 CREATE TABLE products (
     product_id VARCHAR(15) NOT NULL,
     product_name VARCHAR(150) NOT NULL,
@@ -62,9 +50,6 @@ CREATE TABLE products (
     CONSTRAINT chk_products_stock CHECK (stock >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 3. orders (Transaction Header Table — scaled to ~350,000 rows in full dataset)
--- ------------------------------------------------------------------------------
 CREATE TABLE orders (
     order_id VARCHAR(20) NOT NULL,
     customer_id VARCHAR(15) NOT NULL,
@@ -88,10 +73,6 @@ CREATE TABLE orders (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 4. order_items (Large Transaction Detail Table — >= 1,000,000 rows in full dataset)
---    Surrogate PK used because raw CSV contains duplicate (order_id, product_id) pairs.
--- ------------------------------------------------------------------------------
 CREATE TABLE order_items (
     order_item_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     order_id VARCHAR(20) NOT NULL,
@@ -117,22 +98,16 @@ CREATE TABLE order_items (
         ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 5. users (Application Auth Table)
--- ------------------------------------------------------------------------------
 CREATE TABLE users (
     user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     username VARCHAR(50) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL COMMENT 'bcrypt hash',
+    password_hash VARCHAR(255) NOT NULL,
     role ENUM('admin', 'operator', 'manager') NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id),
     UNIQUE KEY uq_users_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 6. audit_logs (Security Audit Trail Table)
--- ------------------------------------------------------------------------------
 CREATE TABLE audit_logs (
     log_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     table_name VARCHAR(50) NOT NULL,
@@ -146,9 +121,6 @@ CREATE TABLE audit_logs (
     INDEX idx_audit_logs_table_time (table_name, changed_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------------------------
--- 7. personal_access_tokens (Laravel Sanctum API Bearer Token Store)
--- ------------------------------------------------------------------------------
 CREATE TABLE personal_access_tokens (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     tokenable_type VARCHAR(255) NOT NULL,

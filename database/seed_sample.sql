@@ -1,29 +1,13 @@
--- ==============================================================================
--- OmniStore OMS & Analytics Hub - Lightweight Sample Seed Data
--- Contains: 50 customers, 30 products, 100 orders, 250 order_items, 3 users
---
--- Default Application Credentials (bcrypt cost=10, Laravel Hash::check ready):
---   admin1    / Admin@123     (role: admin)
---   operator1 / Operator@123  (role: operator)
---   manager1  / Manager@123   (role: manager)
--- ==============================================================================
-
 USE omnistore_db;
 SET NAMES utf8mb4;
 
 START TRANSACTION;
 
--- ------------------------------------------------------------------------------
--- 1. Default Application Users (3 rows)
--- ------------------------------------------------------------------------------
 INSERT INTO users (username, password_hash, role) VALUES
   ('admin1', '$2y$10$9BvAk.0CHfVZhDN7tyyo/uZZzEgRWLUJxwyB15ShTc6FAhz6Psbxq', 'admin'),
   ('operator1', '$2y$10$qQPOPCf4owkNPz4cdPLnlegNEuCgN6W/zsMZc6FqdwQHERvM2fkaW', 'operator'),
   ('manager1', '$2y$10$oOtYLnznqb/5d6PHHVy9r.dSmfveKaQciPn5ze3Jf8Yr9TMSCBLv6', 'manager');
 
--- ------------------------------------------------------------------------------
--- 2. Sample Customers (50 rows)
--- ------------------------------------------------------------------------------
 INSERT INTO customers (customer_id, customer_name, customer_age, gender, customer_segment, customer_city, customer_state, customer_country, region, customer_postal_code, customer_acquisition_cost, phone_encrypted) VALUES
   ('CUST-000001', 'Donna Miller', 54, 'Female', 'Consumer', 'Laurenland', 'Dubai', 'UAE', 'South', '11253', 13.58, NULL),
   ('CUST-000002', 'Joseph James', 61, 'Male', 'Consumer', 'Lake Peter', 'Lower Saxony', 'Germany', 'North', '47778', 27.45, NULL),
@@ -76,9 +60,6 @@ INSERT INTO customers (customer_id, customer_name, customer_age, gender, custome
   ('CUST-000049', 'Shannon Bailey', 58, 'Female', 'Consumer', 'South Michelleville', 'Ohio', 'USA', 'Central', '31557', 71.34, NULL),
   ('CUST-000050', 'Jason Rojas', 37, 'Female', 'Consumer', 'Michellechester', 'Pennsylvania', 'USA', 'East', '22256', 13.03, NULL);
 
--- ------------------------------------------------------------------------------
--- 3. Sample Products (30 rows)
--- ------------------------------------------------------------------------------
 INSERT INTO products (product_id, product_name, product_category, product_subcategory, brand, supplier, unit_price, product_cost, stock, product_rating) VALUES
   ('PROD-000001', 'Apple Sharable bifurcated algorithm Smartphones', 'Electronics', 'Smartphones', 'Apple', 'Alibaba', 686.90, 474.06, 91, 4.3),
   ('PROD-000040', 'Google Intuitive impactful flexibility Smart Watches', 'Electronics', 'Smart Watches', 'Google', 'Asian Manufacturing', 442.54, 300.27, 99, 3.8),
@@ -111,9 +92,6 @@ INSERT INTO products (product_id, product_name, product_category, product_subcat
   ('PROD-001093', 'Coca-Cola Innovative 24/7 data-warehouse Organic', 'Grocery', 'Organic', 'Coca-Cola', 'MultiSource', 85.12, 31.60, 180, 3.3),
   ('PROD-001132', 'Mead Open-source 24/7 adapter Technology', 'Office Supplies', 'Technology', 'Mead', 'Amazon Supply', 104.33, 54.80, 28, 4.9);
 
--- ------------------------------------------------------------------------------
--- 4. Sample Orders (100 rows)
--- ------------------------------------------------------------------------------
 INSERT INTO orders (order_id, customer_id, order_date, order_time, order_status, sales_channel, payment_method, payment_status, currency, shipping_method, warehouse, total_amount) VALUES
   ('ORD-100001', 'CUST-000001', '2024-08-18', '05:04:27', 'Completed', 'Mobile App', 'Cash on Delivery', 'Paid', 'GBP', 'Standard', 'WH-008', 524.47),
   ('ORD-100002', 'CUST-000002', '2024-05-09', '09:07:26', 'Completed', 'Website', 'Digital Wallet', 'Paid', 'EUR', 'Standard', 'WH-008', 2996.90),
@@ -216,9 +194,6 @@ INSERT INTO orders (order_id, customer_id, order_date, order_time, order_status,
   ('ORD-100099', 'CUST-000014', '2025-04-16', '14:22:16', 'Completed', 'Social Media', 'Debit Card', 'Paid', 'EUR', 'Same-Day', 'WH-007', 750.72),
   ('ORD-100100', 'CUST-000039', '2025-07-10', '13:21:47', 'Returned', 'Social Media', 'Digital Wallet', 'Refunded', 'USD', 'Express', 'WH-011', 868.01);
 
--- ------------------------------------------------------------------------------
--- 5. Sample Order Items (250 rows)
--- ------------------------------------------------------------------------------
 INSERT INTO order_items (order_id, product_id, quantity, unit_price, discount_amount, tax_amount, shipping_cost, net_sales, profit) VALUES
   ('ORD-100001', 'PROD-001015', 3, 157.64, 0.00, 37.83, 13.72, 524.47, 226.50),
   ('ORD-100002', 'PROD-000625', 3, 108.58, 0.00, 26.06, 4.60, 356.40, 159.57),

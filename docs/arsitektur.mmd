@@ -1,0 +1,22 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'fontSize': '14px'}}}%%
+flowchart LR
+    FE["Frontend Web UI<br/>(Dzaky)"]
+    JM["Apache JMeter<br/>(Stress Test Non-GUI)"]
+    ADM["Browser Admin / Penguji"]
+
+    subgraph DOCKER["Docker Compose Stack (omnistore_net)"]
+        NGX["Nginx Reverse Proxy<br/>Port :8000"]
+        BE["Laravel 13 Backend<br/>PHP 8.4-FPM (pm.max_children=50)<br/>Port :9000"]
+        DB[("MySQL 8.0 InnoDB<br/>omnistore_db (1M+ rows)<br/>RBAC + Views + Audit Triggers<br/>Port :3306")]
+        PMA["phpMyAdmin<br/>Port :8081"]
+    end
+
+    BKP["Backup & PITR (Kristian)<br/>mysqldump + Binlog ROW<br/>Aturan 3-2-1 (Lokal, Eksternal, Cloud)"]
+
+    FE -->|"HTTP REST JSON :8000"| NGX
+    JM -->|"Load / Stress :8000"| NGX
+    NGX -->|"FastCGI :9000"| BE
+    BE -->|"PDO (omnistore_app)"| DB
+    ADM -->|"HTTP :8081"| PMA
+    PMA -->|"SQL :3306"| DB
+    DB -->|"Dump & Binlog"| BKP

@@ -81,7 +81,6 @@ class OrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1'],
         ]);
 
-        // Sort items by product_id to prevent InnoDB deadlocks under high concurrency
         $itemsInput = $validated['items'];
         usort($itemsInput, fn ($a, $b) => strcmp($a['product_id'], $b['product_id']));
 

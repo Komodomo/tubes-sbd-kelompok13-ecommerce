@@ -8,10 +8,6 @@ use Illuminate\Support\Facades\DB;
 
 class DemoSqliController extends Controller
 {
-    /**
-     * LOCAL DEMO ONLY — Intentionally vulnerable to SQL Injection via raw concatenation.
-     * Example payload: ?q=' OR '1'='1
-     */
     public function vulnerable(Request $request)
     {
         $q = (string) $request->query('q', '');
@@ -27,10 +23,6 @@ class DemoSqliController extends Controller
         ]);
     }
 
-    /**
-     * Secure version using parameterized prepared statement + input validation.
-     * Same payload (?q=' OR '1'='1) safely returns 0 rows.
-     */
     public function secure(Request $request)
     {
         $validated = $request->validate([

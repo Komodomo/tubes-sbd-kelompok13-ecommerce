@@ -1,8 +1,3 @@
-# ==============================================================================
-# OmniStore OMS & Analytics Hub - Docker Compose
-# Services: MySQL 8.0, Laravel 13 (PHP 8.4-FPM), Nginx (API :8000), phpMyAdmin (:8081)
-# ==============================================================================
-
 services:
   mysql:
     image: mysql:8.0
@@ -21,8 +16,6 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/seed_sample.sql:/docker-entrypoint-initdb.d/02-seed_sample.sql:ro
       - ./database/security.sql:/docker-entrypoint-initdb.d/03-security.sql:ro
-    # Explicit CLI flags ensure PRD settings apply reliably even on Windows/NTFS
-    # where mounted config files may appear world-writable (0777) to mysqld.
     command:
       - --default-storage-engine=INNODB
       - --server-id=1
