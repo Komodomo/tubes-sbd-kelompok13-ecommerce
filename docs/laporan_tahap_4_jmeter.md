@@ -57,11 +57,14 @@ Folder artefak: `jmeter/hasil/load_20261215_191740/load_20thr/` (termasuk `dashb
 | Skenario | Sampel | Throughput (req/s) | Avg (ms) | Median (ms) | p95 (ms) | p99 (ms) | Max (ms) | Error (%) |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **TOTAL (tanpa Setup)** | **217** | **1,84** | **10.700,4** | **6.101** | **30.007** | **30.017** | **30.022** | **21,66%** |
-| Setup - Login Admin | 20 | 1,06 | 722,2 | 192 | 2.290 | 2.829 | 2.829 | 0,00% |
-| S1 Login | 22 | 0,20 | 3.590,9 | 2.260 | 9.597 | 9.998 | 9.998 | 0,00% |
-| S2 Cari Pesanan | 132 | 1,12 | 6.065,1 | 4.550 | 20.814 | 30.003 | 30.007 | 3,03% |
-| **S3 Laporan Summary** | **43** | **0,37** | **30.004,9** | **30.002** | **30.017** | **30.022** | **30.022** | **100,00%** |
-| S4 Checkout | 20 | 0,18 | 7.609,5 | 7.904 | 19.412 | 19.768 | 19.768 | 0,00% |
+| Total (Dashboard HTML, incl. Setup) | 237 | 1,60 | 9.858,4 | 5.197 | 30.006,1 | **30.018,9** | 30.022 | 19,83% |
+| Setup - Login Admin | 20 | 0,95 | 722,2 | 198 | 2.802,1 | **2.829,0** | 2.829 | 0,00% |
+| S1 Login | 22 | 0,19 | 3.590,9 | 2.267 | 9.937,9 | **9.998,0** | 9.998 | 0,00% |
+| S2 Cari Pesanan | 132 | 1,04 | 6.065,1 | 4.556 | 21.065,0 | **30.005,7** | 30.007 | 3,03% |
+| **S3 Laporan Summary** | **43** | **0,30** | **30.004,9** | **30.002** | **30.019,4** | **30.022,0** | **30.022** | **100,00%** |
+| S4 Checkout | 20 | 0,16 | 7.609,5 | 7.964,5 | 19.750,2 | **19.768,0** | 19.768 | 0,00% |
+
+> **Catatan Sumber Metrik `p99 (ms)`:** Nilai `p99 (ms)` per skenario dan baris *Total (Dashboard HTML, incl. Setup)* diekstrak langsung dari field `pct3ResTime` pada `dashboard_report/statistics.json` resmi Apache JMeter (yang menggunakan interpolasi persentil standar JMeter). Baris *TOTAL (tanpa Setup)* berasal dari `ringkasan.csv` yang mengecualikan request `Setup - Login Admin` agar distribusi S1–S4 tidak bias.
 
 - Seluruh **47 error** (`43` dari S3 + `4` dari S2) adalah `SocketTimeoutException` (melewati batas 30 detik), tanpa ada HTTP 4xx/5xx.
 - Pada 20 thread bersamaan, `S1 Login` dan `S4 Checkout` masih `0%` error, namun latensinya ikut melambung menjadi beberapa detik akibat persaingan CPU dan I/O dari query `/api/reports/summary`.
@@ -74,28 +77,32 @@ Folder artefak: `jmeter/hasil/stress_20261215_193338/` (masing-masing tahap memi
 
 ### A. Ringkasan Gabungan (TOTAL per Tahap)
 
-| Tahap | Thread | Sampel | Throughput (req/s) | Avg (ms) | Median (ms) | p95 (ms) | p99 (ms) | Error (%) | Status Kriteria |
+| Tahap | Thread | Sampel (tanpa Setup) | Throughput (req/s) | Avg (ms) | Median (ms) | p95 (ms) | p99 (ms)* | Error (%) | Status Kriteria |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `step_010thr` | 10 | 156 | 1,32 | 7.617,0 | 1.661 | 30.002 | 30.003 | 19,23% | Tidak Lulus |
-| `step_025thr` | 25 | 295 | 2,51 | 10.851,5 | 2.545 | 30.002 | 30.003 | 31,19% | Tidak Lulus |
-| `step_050thr` | 50 | 399 | 3,66 | 15.191,9 | 30.001 | 30.016 | 30.017 | 50,13% | Tidak Lulus |
-| `step_100thr` | 100 | 595 | 5,03 | 19.563,2 | 30.001 | 30.003 | 30.004 | 63,03% | Tidak Lulus |
-| `step_200thr` | 200 | 911 | 7,66 | 23.820,7 | 30.001 | 30.003 | 30.003 | 76,18% | Tidak Lulus |
+| `step_010thr` | 10 | 156 | 1,32 | 7.617,0 | 1.661 | 30.002 | 30.003,0 | 19,23% | Tidak Lulus |
+| `step_025thr` | 25 | 295 | 2,51 | 10.851,5 | 2.545 | 30.002 | 30.003,0 | 31,19% | Tidak Lulus |
+| `step_050thr` | 50 | 399 | 3,66 | 15.191,9 | 30.001 | 30.016 | 30.017,0 | 50,13% | Tidak Lulus |
+| `step_100thr` | 100 | 595 | 5,03 | 19.563,2 | 30.001 | 30.003 | 30.004,0 | 63,03% | Tidak Lulus |
+| `step_200thr` | 200 | 911 | 7,66 | 23.820,7 | 30.001 | 30.003 | 30.003,0 | 76,18% | Tidak Lulus |
+
+*\*Nilai `p99 (ms)` terverifikasi identik antara `ringkasan.csv` dan `pct3ResTime` pada `dashboard_report/statistics.json` (untuk `Total` incl. Setup: `10 thr` = `30.003,0 ms` [n=166], `25 thr` = `30.003,0 ms` [n=320], `50 thr` = `30.017,0 ms` [n=449], `100 thr` = `30.004,0 ms` [n=695], `200 thr` = `30.003,0 ms` [n=1.111]).*
 
 **Jumlah Thread Maksimum yang Lolos Kriteria Agregat:** **0 thread** (pada beban terendah 10 thread sekalipun, p95 sudah `30.002 ms` dan error `19,23%` karena 100% request **S3 Laporan Summary** selalu melewati timeout 30 detik).  
 **Seluruh 100% error** pada kelima tahap (`30`, `92`, `200`, `390`, `747` error) berasal dari `SocketTimeoutException` (timeout 30 detik), bukan HTTP 500 atau kegagalan database.
 
-### B. Rincian Per Skenario (S1–S4) pada Setiap Tahap
+### B. Rincian Per Skenario (S1–S4) pada Setiap Tahap (termasuk `p99` dari `statistics.json`)
 
-Tabel berikut memperlihatkan kontras tajam antara endpoint ringan (`S1`, `S2`, `S4`) dengan endpoint berat (`S3`):
+Tabel berikut memperlihatkan kontras tajam antara endpoint ringan (`S1`, `S2`, `S4`) dengan endpoint berat (`S3`), lengkap dengan `p99 (ms)` (`pct3ResTime`) dari dashboard HTML JMeter:
 
-| Tahap (Thread) | S1 Login (Avg / Med / Err) | S2 Cari Pesanan (Avg / Med / Err) | S3 Laporan Summary (Avg / Med / Err) | S4 Checkout (Avg / Med / Err) |
-| :--- | :--- | :--- | :--- | :--- |
-| **10 Thread** | `1.543 ms` / `662 ms` / **0%** | `2.458 ms` / `880 ms` / **0%** | `30.001 ms` / `30.001 ms` / **100%** | `1.968 ms` / `1.379 ms` / **0%** |
-| **25 Thread** | `6.671 ms` / `1.052 ms` / **19,35%** | `6.729 ms` / `1.909 ms` / **15,85%** | `30.002 ms` / `30.002 ms` / **100%** | `3.318 ms` / `2.427 ms` / **4,00%** |
-| **50 Thread** | `12.224 ms` / `172 ms` / **40,48%** | `12.269 ms` / `986 ms` / **40,16%** | `30.004 ms` / `30.002 ms` / **100%** | `7.360 ms` / `75 ms` / **24,24%** |
-| **100 Thread** | `17.133 ms` / `30.001 ms` / **54,69%** | `17.192 ms` / `30.001 ms` / **54,64%** | `30.002 ms` / `30.002 ms` / **100%** | `17.601 ms` / `30.001 ms` / **55,56%** |
-| **200 Thread** | `22.721 ms` / `30.002 ms` / **72,28%** | `22.395 ms` / `30.001 ms` / **70,89%** | `30.002 ms` / `30.002 ms` / **100%** | `22.924 ms` / `30.001 ms` / **70,31%** |
+| Tahap (Thread) | S1 Login (Avg / Med / p99 / Err) | S2 Cari Pesanan (Avg / Med / p99 / Err) | S3 Laporan Summary (Avg / Med / p99 / Err) | S4 Checkout (Avg / Med / p99 / Err) | Setup Login (p99 / Err) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **10 Thread** | `1.543` / `714` / **`8.729,0`** / **0%** | `2.458` / `884,5` / **`15.261,0`** / **0%** | `30.001` / `30.001` / **`30.003,0`** / **100%** | `1.968` / `1.404,5` / **`5.854,0`** / **0%** | `209,0 ms` / 0% |
+| **25 Thread** | `6.671` / `1.052` / **`30.004,0`** / **19,35%** | `6.729` / `1.909` / **`30.003,2`** / **15,85%** | `30.002` / `30.002` / **`30.003,0`** / **100%** | `3.318` / `2.427` / **`30.002,0`** / **4,00%** | `2.925,0 ms` / 0% |
+| **50 Thread** | `12.224` / `176` / **`30.017,0`** / **40,48%** | `12.269` / `986` / **`30.017,0`** / **40,16%** | `30.003` / `30.002` / **`30.018,0`** / **100%** | `7.360` / `75` / **`30.016,0`** / **24,24%** | `1.389,0 ms` / 0% |
+| **100 Thread** | `17.133` / `30.001` / **`30.004,0`** / **54,69%** | `17.192` / `30.001` / **`30.004,0`** / **54,64%** | `30.002` / `30.002` / **`30.004,0`** / **100%** | `17.601` / `30.001` / **`30.003,0`** / **55,56%** | `30.004,0 ms` / 15,00% |
+| **200 Thread** | `22.721` / `30.002` / **`30.003,0`** / **72,28%** | `22.395` / `30.001` / **`30.003,0`** / **70,89%** | `30.002` / `30.002` / **`30.003,4`** / **100%** | `22.924` / `30.001` / **`30.004,0`** / **70,31%** | `30.004,0 ms` / 26,50% |
+
+*(Semua angka waktu respons pada tabel di atas dalam satuan **ms**, diambil dari `dashboard_report/statistics.json` masing-masing tahap.)*
 
 > **Observasi Penting:** Pada **10 thread**, skenario `S1`, `S2`, dan `S4` seluruhnya **0% error** dengan median di bawah `1,4 detik` (`662 ms`, `880 ms`, `1.379 ms`). Namun begitu jumlah thread dinaikkan ke `25` dan `50` (`pm.max_children = 50`), worker PHP-FPM mulai penuh oleh request `S3` yang menggantung, sehingga `S1`, `S2`, dan `S4` ikut mengalami efek domino hingga error `~70%` pada `200` thread.
 
@@ -169,3 +176,92 @@ Dijalankan setelah seluruh tahap Load Test & Stepped Stress Test selesai (`2026-
    - Tambahkan batas waktu query di MySQL (`max_execution_time = 15000` ms pada level sesi/query) dan `max_execution_time` PHP agar query yang kliennya sudah timeout tidak terus hidup ratusan detik menyandera worker.
 4. **Optimasi Paginasi `GET /api/orders` (`simplePaginate` / Cursor Pagination):**
    - Ganti `->paginate()` dengan `->simplePaginate()` atau `cursorPaginate()` untuk eksplorasi dataset 1 juta+ baris guna menghilangkan beban `SELECT COUNT(*)` di setiap perpindahan halaman, dan tambahkan **covering index** untuk query analitik.
+
+---
+
+## 8. Bukti `EXPLAIN` MySQL (Penggunaan Indeks & Bukti Bottleneck)
+
+Dijalankan secara *read-only* langsung di container `omnistore_mysql` (MySQL `8.0.46`, host port `3307`) menggunakan query asli dari `OrderController.php` dan `ReportController.php`.
+
+### A. `OrderController::index` — Pencarian, Filter & Paginasi Tabel `orders`
+
+**1A. Filter `order_status` + `sales_channel` + `ORDER BY order_date DESC, order_time DESC LIMIT 20`:**
+```text
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+----------------+
+| id | select | table  | type | possible_keys                  | key                            | key_len | ref         | rows   | filtered | Extra          |
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+----------------+
+|  1 | SIMPLE | orders | ref  | idx_orders_status_channel_date | idx_orders_status_channel_date | 2       | const,const | 181266 |   100.00 | Using filesort |
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+----------------+
+```
+
+**1B. Query `COUNT(*)` otomatis dari `->paginate()`:**
+```text
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+-------------+
+| id | select | table  | type | possible_keys                  | key                            | key_len | ref         | rows   | filtered | Extra       |
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+-------------+
+|  1 | SIMPLE | orders | ref  | idx_orders_status_channel_date | idx_orders_status_channel_date | 2       | const,const | 181266 |   100.00 | Using index |
++----+--------+--------+------+--------------------------------+--------------------------------+---------+-------------+--------+----------+-------------+
+```
+
+**1C. Filter + Pencarian Prefix `LIKE 'ORD-1000%'` (`order_id OR customer_id`):**
+```text
++----+--------+--------+-------------+------------------------------------------------------------+-----------------------------+---------+------+------+----------+----------------------------------------------------------------------------+
+| id | select | table  | type        | possible_keys                                              | key                         | key_len | ref  | rows | filtered | Extra                                                                      |
++----+--------+--------+-------------+------------------------------------------------------------+-----------------------------+---------+------+------+----------+----------------------------------------------------------------------------+
+|  1 | SIMPLE | orders | index_merge | PRIMARY,idx_orders_status_channel_date,idx_orders_customer | idx_orders_customer,PRIMARY | 62,82   | NULL | 1022 |    50.00 | Using sort_union(idx_orders_customer,PRIMARY); Using where; Using filesort |
++----+--------+--------+-------------+------------------------------------------------------------+-----------------------------+---------+------+------+----------+----------------------------------------------------------------------------+
+```
+
+**Interpretasi:**
+- Indeks komposit `idx_orders_status_channel_date` **sudah terpakai** pada query filter (1A & 1B), termasuk *covering index* (`Using index`) untuk `COUNT(*)`.
+- Namun `Using filesort` muncul pada 1A karena pengurutan menyertakan `order_time DESC` yang tidak ada di dalam indeks `(order_status, sales_channel, order_date)`. Selain itu, `COUNT(*)` tetap memeriksa estimasi `181.266` entri indeks di setiap perpindahan halaman.
+
+### B. `ReportController::summary` — 3 Query Agregasi Terberat
+
+**2A. `monthly_sales` (`orders` INNER JOIN `order_items`, `GROUP BY DATE_FORMAT(o.order_date, '%Y-%m')`):**
+```text
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+-----------------------------+
+| id | select | table | type  | possible_keys                          | key                            | key_len | ref                     | rows   | filtered | Extra                       |
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+-----------------------------+
+|  1 | SIMPLE | o     | index | PRIMARY,idx_orders_status_channel_date | idx_orders_status_channel_date | 5       | NULL                    | 362532 |   100.00 | Using index; Using filesort |
+|  1 | SIMPLE | oi    | ref   | idx_order_items_order                  | idx_order_items_order          | 82      | omnistore_db.o.order_id |      2 |   100.00 | NULL                        |
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+-----------------------------+
+```
+
+**2B. `top_products` (`order_items` INNER JOIN `products`, `ORDER BY total_units_sold DESC LIMIT 10`):**
+```text
++----+--------+-------+------+-------------------------+-------------------------+---------+---------------------------+------+----------+---------------------------------+
+| id | select | table | type | possible_keys           | key                     | key_len | ref                       | rows | filtered | Extra                           |
++----+--------+-------+------+-------------------------+-------------------------+---------+---------------------------+------+----------+---------------------------------+
+|  1 | SIMPLE | p     | ALL  | PRIMARY                 | NULL                    | NULL    | NULL                      | 3443 |   100.00 | Using temporary; Using filesort |
+|  1 | SIMPLE | oi    | ref  | idx_order_items_product | idx_order_items_product | 62      | omnistore_db.p.product_id |  267 |   100.00 | NULL                            |
++----+--------+-------+------+-------------------------+-------------------------+---------+---------------------------+------+----------+---------------------------------+
+```
+
+**2C. `channel_breakdown` (`orders` INNER JOIN `order_items`, `GROUP BY o.sales_channel`):**
+```text
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+----------------------------------------------+
+| id | select | table | type  | possible_keys                          | key                            | key_len | ref                     | rows   | filtered | Extra                                        |
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+----------------------------------------------+
+|  1 | SIMPLE | o     | index | PRIMARY,idx_orders_status_channel_date | idx_orders_status_channel_date | 5       | NULL                    | 362532 |   100.00 | Using index; Using temporary; Using filesort |
+|  1 | SIMPLE | oi    | ref   | idx_order_items_order                  | idx_order_items_order          | 82      | omnistore_db.o.order_id |      2 |   100.00 | NULL                                         |
++----+--------+-------+-------+----------------------------------------+--------------------------------+---------+-------------------------+--------+----------+----------------------------------------------+
+```
+
+**Interpretasi Bottleneck dari `EXPLAIN`:**
+- Ketiga query di `/api/reports/summary` tidak memiliki klausa `WHERE` penyaring dan seluruhnya memicu `Using filesort` (serta `Using temporary` pada 2B & 2C).
+- Pada 2A & 2C, MySQL memindai **seluruh indeks `orders`** (`type=index`, `362.532` baris) lalu melakukan *nested-loop join* ke `order_items` (`idx_order_items_order`). Karena `order_items` tidak memiliki *covering index* untuk `(order_id, net_sales, profit, quantity)`, MySQL harus melakukan ratusan ribu *random lookup* ke *clustered index* `order_items` (~195 MB) di luar `innodb_buffer_pool_size` (`128 MB`).
+- Pada 2B, MySQL melakukan **full table scan** pada `products` (`type=ALL`, `key=NULL`, `3.443` baris) lalu join ke rata-rata `267` baris `order_items` per produk (estimasi `~919.281` baris; aktual di `slow_query_log`: `1.053.543` baris, waktu eksekusi hingga `301,64 detik` saat beban 25 thread).
+
+---
+
+## 9. Referensi Dokumentasi Resmi Apache JMeter
+
+1. Apache Software Foundation. *Apache JMeter User's Manual (v5.6.3)*. https://jmeter.apache.org/usermanual/index.html
+2. Apache Software Foundation. *Getting Started — CLI / Non-GUI Mode (`-n -t -l -e -o`)*. https://jmeter.apache.org/usermanual/get-started.html#non_gui
+3. Apache Software Foundation. *Generating Report Dashboard (`statistics.json` & `overall_granularity`)*. https://jmeter.apache.org/usermanual/generating-dashboard.html
+4. Apache Software Foundation. *Properties Reference (`jmeter.reportgenerator.overall_granularity`)*. https://jmeter.apache.org/usermanual/properties_reference.html
+5. Apache Software Foundation. *Best Practices for Load Testing*. https://jmeter.apache.org/usermanual/best-practices.html
+6. MySQL 8.0 Reference Manual. *Optimizing Queries with `EXPLAIN` & `EXPLAIN` Output Format*. https://dev.mysql.com/doc/refman/8.0/en/explain-output.html
+
+> **Catatan Konfigurasi Runner:** Pada [run_tests.ps1](../jmeter/run_tests.ps1) telah ditambahkan flag `-Jjmeter.reportgenerator.overall_granularity=5000` agar apabila tim menjalankan uji ulang pasca-perbaikan bottleneck, grafik *Response Times Over Time* di dashboard HTML JMeter tampil dengan resolusi titik per 5 detik (lebih rapat dari default 60 detik).

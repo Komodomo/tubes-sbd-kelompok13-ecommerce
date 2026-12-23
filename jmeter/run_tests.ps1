@@ -163,7 +163,7 @@ function Invoke-JMeterRun([string]$label, [int]$threads, [int]$rampup, [int]$dur
     $slowBefore = [int]((docker exec omnistore_mysql sh -c "wc -l < /var/lib/mysql/mysql-slow.log" 2>$null) -join '')
     Write-Host "`n>>> [$label] threads=$threads rampup=${rampup}s durasi=${duration}s target=${HostName}:$Port" -ForegroundColor Cyan
 
-    $argList = "-n -t `"$Plan`" -l `"$jtl`" -j `"$(Join-Path $dir 'jmeter.log')`" -e -o `"$dash`" -Jthreads=$threads -Jrampup=$rampup -Jduration=$duration -Jhost=$HostName -Jport=$Port"
+    $argList = "-n -t `"$Plan`" -l `"$jtl`" -j `"$(Join-Path $dir 'jmeter.log')`" -e -o `"$dash`" -Jthreads=$threads -Jrampup=$rampup -Jduration=$duration -Jhost=$HostName -Jport=$Port -Jjmeter.reportgenerator.overall_granularity=5000"
     $proc = Start-Process -FilePath $JMeterBat -ArgumentList $argList -WorkingDirectory $JmeterDir -NoNewWindow -PassThru `
         -RedirectStandardOutput (Join-Path $dir 'jmeter_stdout.txt') -RedirectStandardError (Join-Path $dir 'jmeter_stderr.txt')
 
