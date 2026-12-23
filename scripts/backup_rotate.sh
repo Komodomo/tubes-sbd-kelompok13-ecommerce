@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Automated MySQL full backup with 7-day retention rotation (Linux/Docker cron compatible).
+# The dump goes to salinan1_utama, then is copied to salinan2_media_lain and salinan3_offsite (3-2-1 simulation).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,7 +17,8 @@ if ! [[ "${RETENTION_DAYS}" =~ ^[0-9]+$ ]] || [ "${RETENTION_DAYS}" -lt 1 ]; the
     exit 1
 fi
 
-mkdir -p "${BACKUP_DIR}"
+COPY_DIRS=("${BACKUP_DIR}/salinan1_utama" "${BACKUP_DIR}/salinan2_media_lain" "${BACKUP_DIR}/salinan3_offsite")
+mkdir -p "${COPY_DIRS[@]}"
 LOG_FILE="${BACKUP_DIR}/backup_rotate.log"
 
 log_msg() {
@@ -61,7 +63,7 @@ if [ -z "${DB_PASSWORD}" ]; then
 fi
 
 TIMESTAMP="$(date '+%Y%m%d_%H%M%S')"
-BACKUP_FILE="${BACKUP_DIR}/${DB_NAME}_full_${TIMESTAMP}.sql"
+BACKUP_FILE="${COPY_DIRS[0]}/${DB_NAME}_full_${TIMESTAMP}.sql"
 START_TS="$(date +%s)"
 
 log_msg "INFO" "Starting full backup of '${DB_NAME}' -> ${BACKUP_FILE}"
@@ -98,12 +100,26 @@ SIZE_BYTES="$(wc -c < "${BACKUP_FILE}")"
 SIZE_MB="$(awk -v b="${SIZE_BYTES}" 'BEGIN { printf "%.2f", b / 1048576 }')"
 log_msg "INFO" "Backup completed: $(basename "${BACKUP_FILE}") (${SIZE_MB} MB in ${DURATION}s)"
 
-DELETED_COUNT=0
-while IFS= read -r -d '' old_file; do
-    rm -f "${old_file}"
-    DELETED_COUNT=$((DELETED_COUNT + 1))
-    log_msg "INFO" "Rotated (deleted > ${RETENTION_DAYS} days): $(basename "${old_file}")"
-done < <(find "${BACKUP_DIR}" -maxdepth 1 -type f -name "${DB_NAME}_full_*.sql" -mtime +"${RETENTION_DAYS}" -print0)
+# Copy to the other two locations and verify each copy before any old backup is removed.
+for copy_dir in "${COPY_DIRS[@]:1}"; do
+    copy_name="$(basename "${copy_dir}")"
+    if cp -p "${BACKUP_FILE}" "${copy_dir}/" && cmp -s "${BACKUP_FILE}" "${copy_dir}/$(basename "${BACKUP_FILE}")"; then
+        log_msg "INFO" "Copied to ${copy_name} (content match)"
+    else
+        log_msg "ERROR" "Copy to ${copy_name} failed. Retention cleanup skipped."
+        exit 1
+    fi
+done
 
-REMAINING_COUNT="$(find "${BACKUP_DIR}" -maxdepth 1 -type f -name "${DB_NAME}_full_*.sql" | wc -l | tr -d ' ')"
-log_msg "INFO" "Rotation summary: deleted=${DELETED_COUNT}, remaining=${REMAINING_COUNT} (retention=${RETENTION_DAYS} days)"
+for copy_dir in "${COPY_DIRS[@]}"; do
+    copy_name="$(basename "${copy_dir}")"
+    DELETED_COUNT=0
+    while IFS= read -r -d '' old_file; do
+        rm -f "${old_file}"
+        DELETED_COUNT=$((DELETED_COUNT + 1))
+        log_msg "INFO" "Rotated ${copy_name} (deleted > ${RETENTION_DAYS} days): $(basename "${old_file}")"
+    done < <(find "${copy_dir}" -maxdepth 1 -type f -name "${DB_NAME}_full_*.sql" -mtime +"${RETENTION_DAYS}" -print0)
+
+    REMAINING_COUNT="$(find "${copy_dir}" -maxdepth 1 -type f -name "${DB_NAME}_full_*.sql" | wc -l | tr -d ' ')"
+    log_msg "INFO" "Rotation summary ${copy_name}: deleted=${DELETED_COUNT}, remaining=${REMAINING_COUNT} (retention=${RETENTION_DAYS} days)"
+done

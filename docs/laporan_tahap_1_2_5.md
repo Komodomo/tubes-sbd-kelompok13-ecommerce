@@ -142,6 +142,8 @@ Jadwal backup mingguan disusun mengikuti aturan 3-2-1 (3 salinan data, pada 2 je
 | Rabu | Differential / snapshot tengah pekan | Hot | `02:00 WIB` | SSD lokal (`backups/`) dan disinkronkan ke NAS/HDD eksternal. |
 | Senin sampai Sabtu | Incremental (arsip binary log) | Hot | Tiap 15 menit (`FLUSH BINARY LOGS` + salin binlog) dan arsip harian `02:00 WIB` | SSD lokal, lalu disalin ke NAS dan Cloud *object storage* (*off-site*). |
 
+Sesuai panduan, ketiga lokasi itu disimulasikan di komputer lokal dengan tiga folder berbeda: `backups\salinan1_utama` (disk utama), `backups\salinan2_media_lain` (simulasi media lain), dan `backups\salinan3_offsite` (simulasi lokasi lain).
+
 Saya memilih mode Hot dengan parameter `--single-transaction` karena `InnoDB` memanfaatkan *MVCC snapshot*. Seluruh tabel tetap terbaca konsisten pada satu titik waktu tanpa mengunci tabel, jadi aplikasi masih bisa menerima pesanan selama proses backup berjalan.
 
 ### 5.2 Uji full backup pada skala 1 juta baris
@@ -211,11 +213,13 @@ Pada ukuran data `275,69 MB` (1,05 juta baris `order_items`), metode dump logis 
 
 Otomatisasi backup tersedia dalam dua skrip di folder `scripts/`: `scripts/backup_rotate.ps1` untuk Windows PowerShell 5.1 (Task Scheduler), dan `scripts/backup_rotate.sh` untuk Linux/Docker (cron).
 
-Kedua skrip membaca konfigurasi dari `.env` lalu mengirim kata sandi hanya lewat variabel lingkungan proses `MYSQL_PWD` yang langsung dihapus setelah dump selesai. Skrip menjalankan `mysqldump --single-transaction --routines --triggers --source-data=2` ke berkas bertanda waktu `backups\omnistore_db_full_YYYYMMDD_HHMMSS.sql`. Jika berkas hasil sukses dibuat dan ukurannya lebih dari nol byte, skrip baru menghapus berkas backup terjadwal (`omnistore_db_full_*.sql`) yang berumur lebih dari 7 hari lalu mencatat ringkasannya ke `backups\backup_rotate.log`.
+Kedua skrip membaca konfigurasi dari `.env` lalu mengirim kata sandi hanya lewat variabel lingkungan proses `MYSQL_PWD` yang langsung dihapus setelah dump selesai. Skrip menjalankan `mysqldump --single-transaction --routines --triggers --source-data=2` ke berkas bertanda waktu `backups\salinan1_utama\omnistore_db_full_YYYYMMDD_HHMMSS.sql`, lalu menyalinnya ke `backups\salinan2_media_lain` dan `backups\salinan3_offsite`. Isi tiap salinan dicocokkan dengan berkas asal (SHA256 di PowerShell, `cmp` di Bash). Jika dump dan kedua salinan sukses, skrip baru menghapus berkas backup terjadwal (`omnistore_db_full_*.sql`) yang berumur lebih dari 7 hari di ketiga folder lalu mencatat ringkasannya ke `backups\backup_rotate.log`.
 
 #### Hasil pengujian aktual (`scripts/backup_rotate.ps1`)
 
-Sebelum menjalankan skrip, saya membuat satu berkas uji bertanggal 10 hari lalu (`omnistore_db_full_20261201_020000.sql`) untuk menguji rotasi. Saat dijalankan, skrip membuat `omnistore_db_full_20261215_095839.sql` (`139.797.725 bytes` atau `133,32 MB`) dalam `2,55 detik`, lalu menghapus `omnistore_db_full_20261201_020000.sql` otomatis dengan ringkasan `deleted=1, remaining=1 (retention=7 days)`.
+Pengujian pertama (15 Desember 2026) memakai versi awal skrip yang masih menyimpan ke satu folder. Sebelum menjalankan skrip, saya membuat satu berkas uji bertanggal 10 hari lalu (`omnistore_db_full_20261201_020000.sql`) untuk menguji rotasi. Saat dijalankan, skrip membuat `omnistore_db_full_20261215_095839.sql` (`139.797.725 bytes` atau `133,32 MB`) dalam `2,55 detik`, lalu menghapus `omnistore_db_full_20261201_020000.sql` otomatis dengan ringkasan `deleted=1, remaining=1 (retention=7 days)`.
+
+Pengujian kedua (23 Desember 2026) memakai versi tiga salinan, dengan satu berkas uji bertanggal 10 hari lalu di tiap folder. Skrip membuat `omnistore_db_full_20261223_164830.sql` (`133,32 MB`) dalam `1,91 detik`, menyalinnya ke dua folder lain dengan hasil `SHA256 match`, lalu menghapus berkas lama di ketiga folder (`deleted=1, remaining=1` per folder). Saat salinan ketiga sengaja digagalkan, skrip berhenti dengan `exit 1` dan tidak menghapus backup lama.
 
 Contoh pendaftaran jadwal otomatis harian pukul `02:00`:
 - Windows Task Scheduler:
@@ -253,4 +257,6 @@ Seluruh langkah di atas sudah punya tangkapan layar terminal (tanpa menampilkan 
 3. Bagian 3 (Tahap 2): Eksekusi `python scripts/generate_data.py` (`77,03 detik`), `SELECT COUNT(*)` (`1.050.000` baris `order_items`), `information_schema.TABLES`, dan pengecekan `0` *orphan rows*.
 4. Bagian 4 (Tahap 5): `SHOW MASTER STATUS;` (`mysql-bin.000014`, posisi `112384291`), eksekusi `mysqldump` ke `backups\full_backup.sql`, `Get-Item` (`133,32 MB`), dan penanda `MASTER_LOG_POS`.
 5. Bagian 5 (Tahap 5): Kondisi `waktu_aman` (`08:55:56`, posisi `1607`, `CHECKSUM TABLE` awal), simulasi bencana `DROP TABLE order_items;` (`08:58:03`, tinggal 5 tabel), penyalinan `mysql-bin.000015`, durasi pemulihan PITR (`09:31:23` ke `09:34:41`, total `3 menit 18 detik`), dan verifikasi pulih (6 tabel, `ORD-PITR-001` sampai `ORD-PITR-005`, `CHECKSUM TABLE` identik 100%).
-6. Bagian 6 (Tahap 5): Pengujian `scripts\backup_rotate.ps1` beserta bukti rotasi otomatis berkas berumur lebih dari 7 hari (`deleted=1, remaining=1`).
+6. Bagian 6 (Tahap 5): Pengujian `scripts\backup_rotate.ps1` beserta bukti rotasi otomatis berkas berumur lebih dari 7 hari (`deleted=1, remaining=1`), termasuk penyalinan ke tiga folder salinan.
+
+Berkas gambarnya ada di `docs/Bukti_Tahap1/`, `scripts/Bukti_Tahap2/`, dan `scripts/Bukti_Tahap5/`.

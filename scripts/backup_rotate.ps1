@@ -3,8 +3,10 @@
     Automated MySQL full backup with 7-day retention rotation for OmniStore (Windows Task Scheduler compatible).
 .DESCRIPTION
     Reads database configuration from .env, runs mysqldump with --single-transaction --routines --triggers
-    --source-data=2 into backups\<db>_full_YYYYMMDD_HHMMSS.sql, logs execution to backups\backup_rotate.log,
-    and deletes scheduled backups older than RetentionDays (default: 7) only after a verified successful backup.
+    --source-data=2 into backups\salinan1_utama\<db>_full_YYYYMMDD_HHMMSS.sql, then copies the dump to
+    backups\salinan2_media_lain and backups\salinan3_offsite (3-2-1 simulation) and checks each copy with SHA256.
+    Logs to backups\backup_rotate.log. Backups older than RetentionDays (default: 7) are deleted from all three
+    folders only after the dump and both copies succeed.
 #>
 [CmdletBinding()]
 param(
@@ -29,6 +31,12 @@ if ([string]::IsNullOrWhiteSpace($BackupDir)) {
 }
 if (-not (Test-Path -LiteralPath $BackupDir)) {
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+}
+
+$CopyDirs = @("salinan1_utama", "salinan2_media_lain", "salinan3_offsite") |
+    ForEach-Object { Join-Path $BackupDir $_ }
+foreach ($copyDir in $CopyDirs) {
+    New-Item -ItemType Directory -Path $copyDir -Force | Out-Null
 }
 
 $LogFile = Join-Path $BackupDir "backup_rotate.log"
@@ -151,7 +159,7 @@ if ([string]::IsNullOrWhiteSpace($dbPassword)) {
 
 $mysqldumpExe = Resolve-Mysqldump -ExplicitPath $MysqldumpPath
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
-$backupFile = Join-Path $BackupDir ("{0}_full_{1}.sql" -f $DbName, $timestamp)
+$backupFile = Join-Path $CopyDirs[0] ("{0}_full_{1}.sql" -f $DbName, $timestamp)
 $pattern = "{0}_full_*.sql" -f $DbName
 
 Write-Log ("Starting full backup of '{0}' ({1}:{2}) -> {3}" -f $DbName, $DbHost, $DbPort, $backupFile)
@@ -193,16 +201,36 @@ $fileItem = Get-Item -LiteralPath $backupFile
 $sizeMB = [math]::Round($fileItem.Length / 1MB, 2)
 Write-Log ("Backup completed: {0} ({1} MB in {2}s)" -f $fileItem.Name, $sizeMB, $durationSec)
 
-$cutoff = (Get-Date).AddDays(-$RetentionDays)
-$expiredFiles = Get-ChildItem -LiteralPath $BackupDir -Filter $pattern -File |
-    Where-Object { $_.LastWriteTime -lt $cutoff }
-
-$deletedCount = 0
-foreach ($oldFile in $expiredFiles) {
-    Remove-Item -LiteralPath $oldFile.FullName -Force
-    $deletedCount++
-    Write-Log ("Rotated (deleted > {0} days): {1}" -f $RetentionDays, $oldFile.Name)
+# Copy to the other two locations and verify each copy before any old backup is removed.
+$sourceHash = (Get-FileHash -LiteralPath $backupFile -Algorithm SHA256).Hash
+foreach ($copyDir in ($CopyDirs | Select-Object -Skip 1)) {
+    $copyName = Split-Path -Leaf $copyDir
+    try {
+        $target = Join-Path $copyDir $fileItem.Name
+        Copy-Item -LiteralPath $backupFile -Destination $target -Force
+        if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -ne $sourceHash) {
+            throw "SHA256 mismatch"
+        }
+        Write-Log ("Copied to {0} (SHA256 match)" -f $copyName)
+    } catch {
+        Write-Log ("Copy to {0} failed: {1}. Retention cleanup skipped." -f $copyName, $_.Exception.Message) "ERROR"
+        exit 1
+    }
 }
 
-$remainingCount = (Get-ChildItem -LiteralPath $BackupDir -Filter $pattern -File).Count
-Write-Log ("Rotation summary: deleted={0}, remaining={1} (retention={2} days)" -f $deletedCount, $remainingCount, $RetentionDays)
+$cutoff = (Get-Date).AddDays(-$RetentionDays)
+foreach ($copyDir in $CopyDirs) {
+    $copyName = Split-Path -Leaf $copyDir
+    $expiredFiles = Get-ChildItem -LiteralPath $copyDir -Filter $pattern -File |
+        Where-Object { $_.LastWriteTime -lt $cutoff }
+
+    $deletedCount = 0
+    foreach ($oldFile in $expiredFiles) {
+        Remove-Item -LiteralPath $oldFile.FullName -Force
+        $deletedCount++
+        Write-Log ("Rotated {0} (deleted > {1} days): {2}" -f $copyName, $RetentionDays, $oldFile.Name)
+    }
+
+    $remainingCount = @(Get-ChildItem -LiteralPath $copyDir -Filter $pattern -File).Count
+    Write-Log ("Rotation summary {0}: deleted={1}, remaining={2} (retention={3} days)" -f $copyName, $deletedCount, $remainingCount, $RetentionDays)
+}
