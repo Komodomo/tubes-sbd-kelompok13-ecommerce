@@ -161,7 +161,8 @@ mysqldump -h 127.0.0.1 -P 3307 -u root -p --single-transaction --routines --trig
 Hasil eksekusi aktual:
 - Berkas hasil: `backups\full_backup.sql`
 - Ukuran berkas: `139.795.843 bytes` (`133,32 MB`)
-- Durasi proses: `35,98 detik` (`08:47:12` sampai `08:47:48`)
+- Rentang waktu pengerjaan manual: `35,98 detik` (`08:47:12` sampai `08:47:48`), dihitung dari selisih `CreationTime` dan `LastWriteTime` berkas. Angka ini mencakup percobaan pertama yang gagal karena salah kata sandi, pengetikan ulang kata sandi, dan proses dump.
+- Durasi dump tanpa jeda pengetikan: `2,55 detik` untuk data yang sama (`133,32 MB`), diukur otomatis oleh `scripts/backup_rotate.ps1` pada hari yang sama (lihat bagian 5.5).
 - Penanda posisi binlog di dalam berkas dump: `-- CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000014', MASTER_LOG_POS=112384291;` (cocok 100% dengan `SHOW MASTER STATUS;`).
 
 ### 5.3 Backup perubahan via binary log dan simulasi bencana
@@ -251,12 +252,27 @@ Untuk memudahkan dosen memeriksa contoh data tanpa mengunggah dump 1 juta baris 
 
 ## Lampiran: Daftar bukti screenshot untuk laporan PDF akhir
 
-Seluruh langkah di atas sudah punya tangkapan layar terminal (tanpa menampilkan kata sandi `.env`) untuk dilampirkan ke laporan PDF kelompok:
-1. Bagian 1 (Tahap 1): `SHOW VARIABLES` (`log_bin=ON`, `binlog_format=ROW`, `local_infile=ON`) dan `SELECT COUNT(*)` data sampel (`50`, `30`, `100`, `250`).
-2. Bagian 2 (Tahap 1): Diagram ERD Crow's Foot (`docs/erd.png`).
-3. Bagian 3 (Tahap 2): Eksekusi `python scripts/generate_data.py` (`77,03 detik`), `SELECT COUNT(*)` (`1.050.000` baris `order_items`), `information_schema.TABLES`, dan pengecekan `0` *orphan rows*.
-4. Bagian 4 (Tahap 5): `SHOW MASTER STATUS;` (`mysql-bin.000014`, posisi `112384291`), eksekusi `mysqldump` ke `backups\full_backup.sql`, `Get-Item` (`133,32 MB`), dan penanda `MASTER_LOG_POS`.
-5. Bagian 5 (Tahap 5): Kondisi `waktu_aman` (`08:55:56`, posisi `1607`, `CHECKSUM TABLE` awal), simulasi bencana `DROP TABLE order_items;` (`08:58:03`, tinggal 5 tabel), penyalinan `mysql-bin.000015`, durasi pemulihan PITR (`09:31:23` ke `09:34:41`, total `3 menit 18 detik`), dan verifikasi pulih (6 tabel, `ORD-PITR-001` sampai `ORD-PITR-005`, `CHECKSUM TABLE` identik 100%).
-6. Bagian 6 (Tahap 5): Pengujian `scripts\backup_rotate.ps1` beserta bukti rotasi otomatis berkas berumur lebih dari 7 hari (`deleted=1, remaining=1`), termasuk penyalinan ke tiga folder salinan.
+Tangkapan layar terminal berikut (tanpa menampilkan kata sandi `.env`) disiapkan untuk dilampirkan ke laporan PDF kelompok. Gambar bertanda (*) diambil pada 23 Desember 2026 dari basis data yang sama setelah pemulihan. Tangkapan layar lainnya diambil saat pengerjaan pada 15 Desember 2026.
 
-Berkas gambarnya ada di `docs/Bukti_Tahap1/`, `scripts/Bukti_Tahap2/`, dan `scripts/Bukti_Tahap5/`.
+**Tahap 1 (`docs/Bukti_Tahap1/`)**
+1. `1_ERD_Crows_Foot.png`: diagram ERD Crow's Foot (salinan `docs/erd.png`).
+2. `2_Struktur_Tabel_dan_Constraint.png` (*): daftar 6 tabel, `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK`, dan kolom acuan tiap *foreign key*.
+
+**Tahap 2 (`scripts/Bukti_Tahap2/`)**
+1. `1_Generator_1_Juta_Baris_dan_Verifikasi.png`: eksekusi `python scripts/generate_data.py` (`77,03 detik`), jumlah baris tiap tabel (`1.050.000` baris `order_items`), ukuran tabel dari `information_schema.TABLES`, dan pengecekan `0` *orphan rows*.
+
+**Tahap 5 (`scripts/Bukti_Tahap5/`)**
+1. `1_Konfigurasi_Binary_Log.png` (*): `log_bin=ON`, `binlog_format=ROW`, `local_infile=ON`, versi `8.0.30`.
+2. `2_Posisi_Binlog_Sebelum_Backup.png`: `SHOW MASTER STATUS;` (`mysql-bin.000014`, posisi `112384291`).
+3. `3_Full_Backup_mysqldump.png`: eksekusi `mysqldump`, ukuran berkas (`139.795.843 bytes`), dan penanda `MASTER_LOG_POS`.
+4. `4_Transaksi_Baru_Setelah_Backup.png` (*): lima pesanan `ORD-PITR-001` sampai `ORD-PITR-005` beserta itemnya (`created_at` pukul `08:52:29`).
+5. `5_Transaksi_Baru_di_Binlog.png` (*): kelima transaksi yang sama di dalam `mysql-bin.000015`.
+6. `6_Kondisi_Sebelum_Bencana_Checksum.png`: `waktu_aman` (`08:55:56`, posisi `1607`), jumlah baris, dan `CHECKSUM TABLE` awal.
+7. `7_Simulasi_Bencana_DROP_TABLE.png`: `DROP TABLE order_items;` (`08:58:03`, tinggal 5 tabel).
+8. `8_Salin_Binlog.png`: penyalinan `mysql-bin.000015` ke `backups\`.
+9. `9_Posisi_DROP_di_Binlog.png` (*): `SHOW BINLOG EVENTS`, dengan `DROP TABLE` tercatat setelah posisi aman `1607`.
+10. `10_Recovery_Restore_dan_PITR.png`: restore dan replay binlog (`09:31:23` ke `09:34:41`, total `3 menit 18 detik`).
+11. `11_Verifikasi_Setelah_Recovery_Checksum.png`: 6 tabel kembali, lima pesanan uji pulih, dan `CHECKSUM TABLE` identik 100%.
+12. `12_Skrip_Backup_Otomatis_dan_Rotasi.png`: uji skrip versi awal dengan rotasi (`deleted=1, remaining=1`).
+13. `13_Backup_Otomatis_ke_3_Folder_Salinan.png` (*): uji skrip versi tiga salinan, pencocokan SHA256, dan rotasi di tiap folder.
+14. `14_Durasi_Full_Backup.png` (*): waktu dibuat dan selesai `full_backup.sql` (selisih `35,98 detik`) serta durasi dump otomatis dari `backup_rotate.log`.
